@@ -49,3 +49,15 @@ npm run build
 3. Build and secure the local streaming/control gateway.
 4. Integrate live view, playback, PTZ, alarms, audio, and recordings against the real DVR.
 5. Test across mobile and desktop browsers and document unsupported functions.
+
+
+## Authentication status
+
+The React frontend now uses Clerk for website sign-in/sign-up and session persistence. It supports email/password and Google **when both strategies are enabled in the Clerk Dashboard**. Add `VITE_CLERK_PUBLISHABLE_KEY` to the Vercel project environment variables (Production, Preview, and Development as needed), then redeploy. Use `.env.example` as a reference. Never put a Clerk secret key in Vite environment variables or browser code.
+
+### Remaining setup and DVR credential vault
+
+- Create or select a Clerk application, enable email/password and Google sign-in, and configure the deployed website URL as an allowed origin/redirect.
+- The frontend shows a setup notice until the publishable key is configured.
+- **DVR credentials are not yet saved.** Do not store DVR passwords in localStorage, sessionStorage, public GitHub files, or frontend JavaScript. Persistent encrypted DVR credentials require a trusted backend, per-user authorization, server-side encryption key stored as a secret, and a private database. This backend vault is not part of the current static Vite dashboard yet.
+- Until that vault is implemented, continue signing in directly on the DVR's own trusted LAN login page. Do not expose the DVR web console to the public internet.
