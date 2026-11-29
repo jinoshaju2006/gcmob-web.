@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { SignIn, SignUp, UserButton, useAuth } from "@clerk/react";
 
 const modules = [
   ["Live View", "Live camera channels and multi-camera layouts", "LIVE"],
@@ -11,7 +12,7 @@ const modules = [
   ["Settings", "Account, device and application preferences", "SET"]
 ];
 
-export default function App() {
+function Dashboard() {
   const [active, setActive] = useState("Live View");
   const [showHelp, setShowHelp] = useState(false);
   const [host, setHost] = useState("");
@@ -41,7 +42,7 @@ export default function App() {
   return <main className="shell">
     <header className="topbar">
       <div className="brand"><div className="brandmark">g</div><div><strong>gCMOB Web</strong><small>CP PLUS DVR · Browser client</small></div></div>
-      <button className="outline" onClick={() => setShowHelp(v => !v)}>Connection help</button>
+      <div className="top-actions"><button className="outline" onClick={() => setShowHelp(v => !v)}>Connection help</button><UserButton /></div>
     </header>
     <section className="welcome">
       <div><p className="eyebrow">CP PLUS DEVICE PROFILE</p><h1>Monitor your devices<br/><span>from your browser.</span></h1>
@@ -70,3 +71,28 @@ export default function App() {
     <footer>gCMOB Web · CP-UVR-0401E1V-I · Browser interface · Streaming gateway pending</footer>
   </main>;
 }
+
+
+function App() {
+  const { isLoaded, isSignedIn } = useAuth();
+  const [mode, setMode] = useState("sign-in");
+
+  if (!isLoaded) return <main className="auth-shell"><section className="auth-card"><p>Loading secure session…</p></section></main>;
+  if (!isSignedIn) return <main className="auth-shell">
+    <section className="auth-card">
+      <div className="brandmark auth-mark">g</div>
+      <p className="eyebrow">CP PLUS · SECURE ACCESS</p>
+      <h1>Welcome to gCMOB Web</h1>
+      <p className="auth-subtitle">Sign in to access your camera workspace from your devices.</p>
+      <div className="auth-tabs">
+        <button className={mode === "sign-in" ? "auth-tab active" : "auth-tab"} onClick={() => setMode("sign-in")}>Sign in</button>
+        <button className={mode === "sign-up" ? "auth-tab active" : "auth-tab"} onClick={() => setMode("sign-up")}>Create account</button>
+      </div>
+      {mode === "sign-in" ? <SignIn routing="hash" signUpUrl="#/sign-up" /> : <SignUp routing="hash" signInUrl="#/sign-in" />}
+      <p className="auth-footnote">Sessions are managed by Clerk. Google sign-in appears when Google is enabled in your Clerk account.</p>
+    </section>
+  </main>;
+  return <Dashboard />;
+}
+
+export default App;
